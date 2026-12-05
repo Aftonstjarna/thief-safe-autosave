@@ -84,6 +84,12 @@ Example .cfg snippet:
 
 Changelog
 ---------
+v1.0.1
+  - Fixed slot autosaves (File 1-15) failing to save when opening the automap
+    bridge because the sim template overrode sim_map.rml's onshow handler;
+    moved autosave initialization to onload, updated the 1-frame transparent
+    trigger animation, and added error logging if thief.save_game fails.
+
 v1.0.0
   - Initial release: mission-start and periodic autosaving when alive and
     within configured HP and enemy threat thresholds, defaulting to Save/Load

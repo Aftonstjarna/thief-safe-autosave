@@ -361,4 +361,4 @@ class SafeAutosaveOverlay extends IDarkOverlayHandler {
 
 g_SafeAutosaveOverlay <- SafeAutosaveOverlay();
 DarkOverlay.AddHandler(g_SafeAutosaveOverlay);
-print("[SafeAutosave] Safe Autosave v1.0.0 registered.");
+print("[SafeAutosave] Safe Autosave v1.0.1 registered.");
