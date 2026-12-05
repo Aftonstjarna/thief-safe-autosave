@@ -5,8 +5,8 @@
         <link type="text/rcss" href="rcss/sim_map.rcss" />
         <style>
             @keyframes safeauto_tick {
-                0% { opacity: 0.0; }
-                100% { opacity: 0.001; }
+                0% { background-color: #ff000000; }
+                100% { background-color: #0000ff00; }
             }
 
             sim_root.midstats {
@@ -19,25 +19,22 @@
                 left: 0dp;
                 width: 1dp;
                 height: 1dp;
-                opacity: 0.0;
+                pointer-events: none;
             }
 
             #safe_auto_bridge.active {
-                animation: 0.001s safeauto_tick;
+                animation: 0.016s safeauto_tick;
             }
         </style>
         <script>
             safeauto_fired = false
 
-            function safeauto_on_show(doc)
+            function safeauto_on_load(doc)
                 safeauto_fired = false
                 thief.clear_stats()
                 thief.push_stat("SafeAutoPending")
                 thief.push_stat("SafeAutoSlot")
                 thief.refresh_stats()
-                if sim ~= nil and sim.on_show ~= nil then
-                    sim.on_show(doc)
-                end
             end
 
             function safeauto_run(ele)
@@ -50,7 +47,10 @@
                 safeauto_fired = true
                 local slot = tonumber(ele.attributes.slot)
                 if slot ~= nil and slot >= 0 and slot <= 15 then
-                    thief.save_game(slot, "Autosave")
+                    local ok, err = thief.save_game(slot, "Autosave")
+                    if not ok and print ~= nil then
+                        print("[SafeAutosave] thief.save_game failed (slot=" .. tostring(slot) .. "): " .. tostring(err))
+                    end
                 end
                 thief.clear_stats()
                 thief.refresh_stats()
@@ -58,7 +58,7 @@
             end
         </script>
     </head>
-    <body template="sim" onshow="safeauto_on_show(document)">
+    <body template="sim" onload="safeauto_on_load(document)">
         <div id="safe_auto_bridge"
              data-model="thief_goals"
              data-class-active="stats[0].value != 0"
