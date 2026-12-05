@@ -82,6 +82,13 @@ Example .cfg snippet:
   qs_min_hp_pct 50
   qs_block_alert_level 2
 
+Changelog
+---------
+v1.0.0
+  - Initial release: mission-start and periodic autosaving when alive and
+    within configured HP and enemy threat thresholds, defaulting to Save/Load
+    menu slot File 15 with configurable slot and optional HUD notification.
+
 AI Notice
 ---------
 This mod and its documentation were created with AI assistance.
