@@ -1,0 +1,83 @@
+<rml>
+
+    <head>
+        <link type="text/template" href="tpl_sim.rml" />
+        <link type="text/rcss" href="rcss/sim_map.rcss" />
+        <style>
+            @keyframes safeauto_tick {
+                0% { opacity: 0.0; }
+                100% { opacity: 0.001; }
+            }
+
+            sim_root.midstats {
+                opacity: 0.0;
+            }
+
+            #safe_auto_bridge {
+                position: absolute;
+                top: 0dp;
+                left: 0dp;
+                width: 1dp;
+                height: 1dp;
+                opacity: 0.0;
+            }
+
+            #safe_auto_bridge.active {
+                animation: 0.001s safeauto_tick;
+            }
+        </style>
+        <script>
+            safeauto_fired = false
+
+            function safeauto_on_show(doc)
+                safeauto_fired = false
+                thief.clear_stats()
+                thief.push_stat("SafeAutoPending")
+                thief.push_stat("SafeAutoSlot")
+                thief.refresh_stats()
+                if sim ~= nil and sim.on_show ~= nil then
+                    sim.on_show(doc)
+                end
+            end
+
+            function safeauto_run(ele)
+                if safeauto_fired then
+                    return
+                end
+                if not ele:IsClassSet("active") then
+                    return
+                end
+                safeauto_fired = true
+                local slot = tonumber(ele.attributes.slot)
+                if slot ~= nil and slot >= 0 and slot <= 15 then
+                    thief.save_game(slot, "Autosave")
+                end
+                thief.clear_stats()
+                thief.refresh_stats()
+                gscript.pop_sim()
+            end
+        </script>
+    </head>
+    <body template="sim" onshow="safeauto_on_show(document)">
+        <div id="safe_auto_bridge"
+             data-model="thief_goals"
+             data-class-active="stats[0].value != 0"
+             data-attr-slot="stats[1].value"
+             onanimationend="safeauto_run(element)">
+        </div>
+        <map_paginator>
+            <map_paginator_button class="left" onclick="gscript.cycle_map(-1)">
+            </map_paginator_button>
+            <kex_cicon oumm="hide" value="ijsb_trigger_left"/>
+            <map_paginator_pages data-model="thief_map">
+                {{ current_page + page_offset }} / {{ max_page + page_offset }}
+            </map_paginator_pages>
+            <kex_cicon oumm="hide" value="ijsb_trigger_right"/>
+            <map_paginator_button class="right" onclick="gscript.cycle_map(1)">
+            </map_paginator_button>
+        </map_paginator>
+        <sim_map>
+            <thief_map />
+        </sim_map>
+    </body>
+</rml>
