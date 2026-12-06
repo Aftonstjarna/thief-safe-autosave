@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 MOD_NAME = 'safe_autosave'
-README_NAME = 'safe_autosave-README.txt'
+README_NAME = 'safe_autosave-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "__pycache__"}
 
 
@@ -56,7 +56,7 @@ def install_to_game(repo_root: Path, kpf_path: Path, game_dir: Path) -> None:
     mods_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(kpf_path, mods_dir / f"{MOD_NAME}.kpf")
 
-    readme_path = repo_root / "README.txt"
+    readme_path = repo_root / "README.md"
     if readme_path.is_file():
         shutil.copy2(readme_path, mods_dir / README_NAME)
 
