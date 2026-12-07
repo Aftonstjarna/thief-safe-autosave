@@ -34,6 +34,7 @@
                 thief.clear_stats()
                 thief.push_stat("SafeAutoPending")
                 thief.push_stat("SafeAutoSlot")
+                thief.push_stat("SafeAutoBackupSlot")
                 thief.refresh_stats()
             end
 
@@ -46,9 +47,20 @@
                 end
                 safeauto_fired = true
                 local slot = tonumber(ele.attributes.slot)
-                if slot ~= nil and slot >= 0 and slot <= 15 then
+                local backup_slot = tonumber(ele.attributes.backup)
+                if slot ~= nil and slot >= 0 and slot <= 14 then
                     local ok, err = thief.save_game(slot, "Autosave")
-                    if not ok and print ~= nil then
+                    if ok then
+                        if kex ~= nil and kex.execute ~= nil then
+                            kex.execute("set safeauto_last_slot " .. tostring(slot + 1))
+                        end
+                        if backup_slot ~= nil and backup_slot >= 100 and backup_slot <= 199 then
+                            local bok, berr = thief.save_game(backup_slot, "Autosave Backup")
+                            if not bok and print ~= nil then
+                                print("[SafeAutosave] backup save failed (slot=" .. tostring(backup_slot) .. "): " .. tostring(berr))
+                            end
+                        end
+                    elseif print ~= nil then
                         print("[SafeAutosave] thief.save_game failed (slot=" .. tostring(slot) .. "): " .. tostring(err))
                     end
                 end
@@ -63,6 +75,7 @@
              data-model="thief_goals"
              data-class-active="stats[0].value != 0"
              data-attr-slot="stats[1].value"
+             data-attr-backup="stats[2].value"
              onanimationend="safeauto_run(element)">
         </div>
         <map_paginator>

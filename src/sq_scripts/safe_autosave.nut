@@ -1,8 +1,10 @@
 // Safe Autosave mod (safe_autosave.kpf)
 // Periodically autosaves starting from mission start whenever the player is alive,
 // meets qs_min_hp_pct, and is below qs_block_alert_level.
-// Uses the configurable save menu slot (default File 15, or 0 for Quicksave) and
-// optionally displays a HUD notification via autosave_notify.
+// Uses the configurable save menu slot (default File 15, or 0 for Quicksave),
+// optionally assigns each campaign mission its own static slot (File 1-15, skipping the tutorial)
+// via autosave_per_mission, keeps hidden rotating backup files (game0100.sav+) via
+// autosave_backups, and optionally displays a HUD notification via autosave_notify.
 
 if ("g_SafeAutosaveOverlay" in getroottable() && g_SafeAutosaveOverlay != null) {
 	try {
@@ -21,7 +23,9 @@ g_SafeAutosaveState <- {
 	pendingStartSave = false,
 	loggedDeferred = false,
 	waitingSlotSave = false,
-	lastSaveLabel = ""
+	lastSaveLabel = "",
+	pendingBackupNextIdx = -1,
+	loggedSkippedMission = false
 };
 
 class SafeAutosaveOverlay extends IDarkOverlayHandler {
@@ -43,6 +47,77 @@ class SafeAutosaveOverlay extends IDarkOverlayHandler {
 			sec = 10;
 		}
 		return sec * 1000;
+	}
+
+	function IsBaseCampaign() {
+		try {
+			local fm = string();
+			Version.GetCurrentFM(fm);
+			return fm.tostring() == "";
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function GetCampaignMissionOrder() {
+		if (IsBaseCampaign()) {
+			// Exact Thief Gold campaign play order excluding Tutorial (1) and Blooper Reel (18).
+			return [2, 3, 4, 5, 15, 6, 7, 16, 9, 17, 10, 11, 12, 13, 14];
+		}
+
+		local order = [];
+		local visited = {};
+		local m = 1;
+		for (local step = 0; step < 64; step++) {
+			if (m <= 0 || (m in visited)) {
+				break;
+			}
+			visited[m] <- true;
+
+			local flags = Data.GetString("missflag", "miss_" + m, "", "strings").tolower();
+			local isSkip = (flags.find("skip") != null);
+			local isEnd = (flags.find("end") != null);
+			if (!isSkip) {
+				local titleStr = Data.GetString("titles", "title_" + m, "", "strings");
+				local shortStr = Data.GetString("titles", "short_" + m, "", "strings");
+				if (titleStr.len() == 0 && shortStr.len() == 0) {
+					break;
+				}
+				order.push(m);
+			}
+			if (isEnd && !isSkip) {
+				break;
+			}
+
+			local nextStr = Data.GetString("missflag", "miss_" + m + "_next", "", "strings");
+			local nextM = m + 1;
+			if (nextStr.len() > 0) {
+				try {
+					local nxt = nextStr.tointeger();
+					if (nxt > 0) {
+						nextM = nxt;
+					}
+				} catch (e) {
+				}
+			}
+			m = nextM;
+		}
+		return order;
+	}
+
+	function GetPerMissionFileSlot() {
+		try {
+			local curMis = DarkGame.GetCurrentMission();
+			local order = GetCampaignMissionOrder();
+			for (local i = 0; i < order.len() && i < 15; i++) {
+				if (order[i] == curMis) {
+					return i + 1;
+				}
+			}
+		} catch (e) {
+			print("[SafeAutosave] Failed to resolve per-mission slot: " + e);
+		}
+		return 0;
 	}
 
 	function HasMetaPropSafe(obj, name) {
@@ -273,7 +348,12 @@ class SafeAutosaveOverlay extends IDarkOverlayHandler {
 				st.lastCheckSimTime = -1;
 				st.loggedDeferred = false;
 				st.waitingSlotSave = false;
+				st.pendingBackupNextIdx = -1;
+				st.loggedSkippedMission = false;
 				Quest.Set("SafeAutoPending", 0);
+				if (Engine.ConfigIsDefined("safeauto_last_slot")) {
+					Debug.Command("unset", "safeauto_last_slot");
+				}
 				if (!(Quest.Exists("SafeAutoStarted") && Quest.Get("SafeAutoStarted") != 0)) {
 					if (simTime < 15000) {
 						st.pendingStartSave = true;
@@ -290,9 +370,24 @@ class SafeAutosaveOverlay extends IDarkOverlayHandler {
 			if (st.waitingSlotSave) {
 				st.waitingSlotSave = false;
 				Quest.Set("SafeAutoPending", 0);
-				if (GetConfigInt("autosave_notify", 1) != 0) {
-					DarkUI.TextMessage("Autosaved (" + st.lastSaveLabel + ")", 2500);
+				local savedFile = 0;
+				if (Engine.ConfigIsDefined("safeauto_last_slot")) {
+					savedFile = GetConfigInt("safeauto_last_slot", 0);
+					Debug.Command("unset", "safeauto_last_slot");
 				}
+				if (savedFile >= 1 && savedFile <= 15) {
+					if (st.pendingBackupNextIdx >= 0) {
+						Debug.Command("set", "safeauto_backup_idx " + st.pendingBackupNextIdx);
+					}
+					local savedLabel = "File " + savedFile;
+					print("[SafeAutosave] Autosave completed (" + savedLabel + ").");
+					if (GetConfigInt("autosave_notify", 1) != 0) {
+						DarkUI.TextMessage("Autosaved (" + savedLabel + ")", 2500);
+					}
+				} else {
+					print("[SafeAutosave] Autosave did not confirm completion (is local/menu/sim_map.rml installed?).");
+				}
+				st.pendingBackupNextIdx = -1;
 			}
 
 			if (simTime == prevSimTime) {
@@ -345,12 +440,54 @@ class SafeAutosaveOverlay extends IDarkOverlayHandler {
 				}
 				print("[SafeAutosave] Autosaved (Quicksave, " + reasonTag + ") at simTime=" + simTime + "ms.");
 			} else {
-				local slotIndex = slotCfg - 1;
+				local perMission = (GetConfigInt("autosave_per_mission", 0) != 0);
+				local targetFile = slotCfg;
+				if (perMission) {
+					targetFile = GetPerMissionFileSlot();
+					if (targetFile < 1 || targetFile > 15) {
+						if (!st.loggedSkippedMission) {
+							st.loggedSkippedMission = true;
+							print("[SafeAutosave] Per-mission mode: skipping mission " + DarkGame.GetCurrentMission() + " (no assigned campaign slot).");
+						}
+						return;
+					}
+				}
+				local slotIndex = targetFile - 1;
+				local backups = GetConfigInt("autosave_backups", 3);
+				if (backups < 0) {
+					backups = 0;
+				} else if (backups > 10) {
+					backups = 10;
+				}
+				local backupSlot = 0;
+				if (backups > 0) {
+					local backupIdx = 0;
+					if (Engine.ConfigIsDefined("safeauto_backup_idx")) {
+						backupIdx = GetConfigInt("safeauto_backup_idx", 0) % backups;
+					} else if (Quest.Exists("SafeAutoBackupIdx")) {
+						backupIdx = Quest.Get("SafeAutoBackupIdx") % backups;
+					}
+					if (backupIdx < 0) {
+						backupIdx = 0;
+					}
+					backupSlot = 100 + backupIdx;
+					local nextIdx = (backupIdx + 1) % backups;
+					Quest.Set("SafeAutoBackupIdx", nextIdx);
+					st.pendingBackupNextIdx = nextIdx;
+				} else {
+					st.pendingBackupNextIdx = -1;
+				}
 				Quest.Set("SafeAutoSlot", slotIndex);
+				Quest.Set("SafeAutoBackupSlot", backupSlot);
 				Quest.Set("SafeAutoPending", 1);
+				if (Engine.ConfigIsDefined("safeauto_last_slot")) {
+					Debug.Command("unset", "safeauto_last_slot");
+				}
 				st.waitingSlotSave = true;
-				st.lastSaveLabel = "File " + slotCfg;
-				print("[SafeAutosave] Triggering autosave (File " + slotCfg + ", " + reasonTag + ") at simTime=" + simTime + "ms.");
+				st.lastSaveLabel = "File " + targetFile;
+				local backupTag = (backupSlot >= 100) ? (", backup=game0" + backupSlot + ".sav") : "";
+				local modeTag = perMission ? ", mode=per-mission" : "";
+				print("[SafeAutosave] Triggering autosave (File " + targetFile + backupTag + modeTag + ", " + reasonTag + ") at simTime=" + simTime + "ms.");
 				Debug.Command("automap");
 			}
 		} catch (e) {
