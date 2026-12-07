@@ -1,6 +1,6 @@
 {
   "title": "Safe Autosave",
   "author": "Aftonstjarna",
-  "version": "1.0.1",
-  "description": "Periodically autosaves at mission start and on a configurable interval whenever HP and enemy alert thresholds are safe, using the last save menu slot (or a configured slot) with an optional HUD notification."
+  "version": "1.1.0",
+  "description": "Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot or one-mission-per-slot saves, rotating hidden backups, and optional MCM settings."
 }
