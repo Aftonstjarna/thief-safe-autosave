@@ -24,9 +24,9 @@ completes.
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `safe_autosave.kpf` into `mods/` and extract/copy the `local/` folder
-   into your install folder so `sim_map.rml` sits under `local/menu/` (create
-   `local/menu/` if it does not exist).
+2. Extract `safe_autosave-<version>.zip` directly into your install folder so
+   `mods/safe_autosave.kpf` goes into `mods/` and `local/menu/sim_map.rml`
+   goes into `local/menu/`.
 3. **Add the `-local` launch option in Steam** (required so the game loads the
    menu override in `local/`):
    - In Steam, right-click **Thief: The Dark Project Remastered** → **Properties**
