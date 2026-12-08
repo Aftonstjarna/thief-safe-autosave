@@ -7,8 +7,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
-MOD_NAME = 'ae_sa'
-README_NAME = 'ae_sa-README.md'
+MOD_NAME = 'ae_sas'
+README_NAME = 'ae_sas-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "__pycache__"}
 
 
