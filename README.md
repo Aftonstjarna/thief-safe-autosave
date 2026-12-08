@@ -1,4 +1,4 @@
-# Safe Autosave (`safe_autosave.kpf`)
+# Safe Autosave (`ae_sas.kpf`)
 
 **Author:** Aftonstjarna
 
@@ -17,15 +17,15 @@ completes.
 
 ## Included Files
 
-- `mods/safe_autosave.kpf`
+- `mods/ae_sas.kpf`
 - `local/menu/sim_map.rml`
 
 ## Installation
 
 1. Open your *Thief: The Dark Project Remastered* install folder
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Extract `safe_autosave-<version>.zip` directly into your install folder so
-   `mods/safe_autosave.kpf` goes into `mods/` and `local/menu/sim_map.rml`
+2. Extract `ae_sas-<version>.zip` directly into your install folder so
+   `mods/ae_sas.kpf` goes into `mods/` and `local/menu/sim_map.rml`
    goes into `local/menu/`.
 3. **Add the `-local` launch option in Steam** (required so the game loads the
    menu override in `local/`):
@@ -33,14 +33,14 @@ completes.
      → **General** → **Launch Options** and add `-local`.
    - *(If launching outside Steam, pass `-local` to `Thief1Remastered.exe`.)*
 4. Launch the game, open **Extras** → **Mods**, enable **Safe Autosave**, and
-   click **Apply**. *(Alternatively, add `kpf:/mods/safe_autosave` to `mod_path`
+   click **Apply**. *(Alternatively, add `kpf:/mods/ae_sas` to `mod_path`
    in `cam_user.cfg`.)*
 
 ### Example installed folder layout
 
-Extracting `safe_autosave-<version>.zip` into the root of your game install folder
+Extracting `ae_sas-<version>.zip` into the root of your game install folder
 places `local/` alongside the base `menu/` folder (multiple `-local` mods share
-`local/menu/`) and `safe_autosave.kpf` inside `mods/`:
+`local/menu/`) and `ae_sas.kpf` inside `mods/`:
 
 ```text
 Thief The Dark Project Remastered/
@@ -48,7 +48,7 @@ Thief The Dark Project Remastered/
 │   └── menu/
 │       └── sim_map.rml
 └── mods/
-    └── safe_autosave.kpf
+    └── ae_sas.kpf
 ```
 
 ## Configuration (Optional)
