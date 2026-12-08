@@ -36,19 +36,20 @@ completes.
    click **Apply**. *(Alternatively, add `kpf:/mods/safe_autosave` to `mod_path`
    in `cam_user.cfg`.)*
 
-### Example `local/` folder layout
+### Example installed folder layout
 
-Place `local/` in the root of your game install folder (alongside the base
-`menu/` folder; multiple `-local` mods share `local/menu/`):
+Extracting `safe_autosave-<version>.zip` into the root of your game install folder
+places `local/` alongside the base `menu/` folder (multiple `-local` mods share
+`local/menu/`) and `safe_autosave.kpf` inside `mods/`:
 
 ```text
 Thief The Dark Project Remastered/
-└── local/
-    └── menu/
-        └── sim_map.rml
+├── local/
+│   └── menu/
+│       └── sim_map.rml
+└── mods/
+    └── safe_autosave.kpf
 ```
-
-![Example local folder layout](docs/local-folder-layout.jpg)
 
 ## Configuration (Optional)
 
