@@ -39,7 +39,7 @@
             end
 
             function safeauto_run(ele)
-                if safeauto_fired then
+                if safeauto_fired or ele == nil then
                     return
                 end
                 if not ele:IsClassSet("active") then
@@ -64,8 +64,6 @@
                         print("[SafeAutosave] thief.save_game failed (slot=" .. tostring(slot) .. "): " .. tostring(err))
                     end
                 end
-                thief.clear_stats()
-                thief.refresh_stats()
                 gscript.pop_sim()
             end
         </script>
