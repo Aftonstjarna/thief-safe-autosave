@@ -27,11 +27,11 @@ completes.
 2. Extract `ae_sas-<version>.zip` directly into your install folder so
    `mods/ae_sas.kpf` goes into `mods/` and `local/menu/sim_map.rml`
    goes into `local/menu/`.
-3. **Add the `-local` launch option in Steam** (required so the game loads the
-   menu override in `local/`):
-   - In Steam, right-click **Thief: The Dark Project Remastered** → **Properties**
-     → **General** → **Launch Options** and add `-local`.
-   - *(If launching outside Steam, pass `-local` to `Thief1Remastered.exe`.)*
+3. **Add the `-local` launch option** (required so the game loads the menu override in `local/`):
+   - **Steam:** Right-click **Thief: The Dark Project Remastered** → **Properties** → **General** → **Launch Options** and add `-local`.
+   - **GOG Galaxy:** Select the game → **Configure** (slider icon) → enable **Custom executables / arguments** → add `-local` to **Arguments** on `Thief1Remastered.exe`.
+   - **Standalone GOG (Windows shortcut):** Right-click `Launch Thief - The Dark Project Remastered` → **Properties** → append `-local` to **Target** (outside the closing quote, e.g. `"...\Thief1Remastered.exe" -local`).
+   - **Heroic (Linux / SteamOS):** Open game **Settings** → **Advanced** → add `-local` under **Game Arguments**.
 4. Launch the game, open **Extras** → **Mods**, enable **Safe Autosave**, and
    click **Apply**. *(Alternatively, add `kpf:/mods/ae_sas` to `mod_path`
    in `cam_user.cfg`.)*
