@@ -101,6 +101,11 @@ qs_block_alert_level 2
 
 ## Changelog
 
+### v1.1.1
+- Fixed an RmlUi crash hazard in `local/menu/sim_map.rml` by avoiding `thief_goals` updates mid-`animationend` before `pop_sim()`.
+- Shortened the archive filename to `ae_sas.kpf` and packaged releases as a single root-extract `ae_sas-1.1.1.zip`.
+- Added `-local` launch option setup instructions for GOG Galaxy, standalone GOG shortcuts, and Heroic.
+
 ### v1.1.0
 - Added **One Mission per Slot** mode (`autosave_per_mission 1`), assigning each
   campaign mission a fixed slot (`File 1`–`File 15`) in play order (skipping
